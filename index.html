@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Canteen - Prototype</title>
+<style>
+:root{--primary:#E8590C;--dark:#212529;--muted:#6C757D;--bg:#FFF8F3;--error:#C92A2A;--ok:#2B8A3E}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Poppins,system-ui,sans-serif}
+body{background:#e9ecef;display:flex;justify-content:center}
+.screen{width:390px;min-height:844px;background:var(--bg);padding:40px 24px;color:var(--dark);display:none}
+.screen.on{display:block}
+h1{font-size:28px;font-weight:700}h2{font-size:18px;font-weight:600}p{font-size:14px;color:var(--muted)}
+label{display:block;font-size:14px;font-weight:600;margin:22px 0 6px}
+input{width:100%;height:48px;border:1.5px solid #CED4DA;border-radius:12px;padding:0 14px;font-size:14px}
+input.bad{border-color:var(--error)}
+.err{color:var(--error);font-size:12px;min-height:18px;margin-top:4px}
+button{width:100%;height:50px;border:0;border-radius:12px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px}
+.card{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:16px;padding:18px;margin-top:14px;cursor:pointer;border:0;width:100%;height:auto;color:var(--dark);text-align:left}
+.price{color:var(--primary);font-weight:700;font-size:18px}
+.back{width:auto;height:auto;background:none;color:var(--primary);margin:0 0 24px;font-size:14px}
+.ok{color:var(--ok);font-weight:600;font-size:14px;margin-top:12px;text-align:center}
+</style></head><body>
+
+<main class="screen on" id="login">
+  <h1>Campus Canteen</h1><p>Login to order your food</p>
+  <form id="form" novalidate>
+    <label for="email">College email</label>
+    <input id="email" type="email" placeholder="name@college.edu">
+    <div class="err" id="emailErr" role="alert"></div>
+    <label for="pass">Password</label>
+    <input id="pass" type="password" placeholder="Minimum 6 characters">
+    <div class="err" id="passErr" role="alert"></div>
+    <button>Login</button>
+  </form>
+</main>
+
+<main class="screen" id="home">
+  <h1>Today's Menu</h1><p>Tap an item to see details</p>
+  <div id="menu"></div>
+</main>
+
+<main class="screen" id="detail">
+  <button class="back" id="back">&larr; Back to menu</button>
+  <h1 id="name"></h1><p id="desc"></p>
+  <p class="price" id="price"></p>
+  <label for="qty">Quantity (1 to 5)</label>
+  <input id="qty" type="number" value="1">
+  <div class="err" id="qtyErr" role="alert"></div>
+  <button id="order">Place order</button>
+  <div class="ok" id="done" role="status"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const items = [
+  ["Masala Dosa", 40, "Crispy dosa with potato masala and chutney."],
+  ["Veg Fried Rice", 60, "Rice tossed with fresh vegetables."],
+  ["Filter Coffee", 15, "Hot South Indian filter coffee."]
+];
+let current;
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));}
+function check(input, message){
+  input.classList.toggle("bad", !!message);
+  $(input.id+"Err").textContent = message;
+  return !message;
+}
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const email = $("email").value.trim();
+  const a = check($("email"), !email ? "Email is required" : /^\S+@\S+\.\S+$/.test(email) ? "" : "Enter a valid email address");
+  const b = check($("pass"), $("pass").value.length < 6 ? "Password must be at least 6 characters" : "");
+  if (a && b) show("home");
+};
+items.forEach(([name, price, desc]) => {
+  const c = document.createElement("button");
+  c.className = "card";
+  c.innerHTML = `<h2>${name}</h2><span class="price">₹${price}</span>`;
+  c.onclick = () => {
+    current = {name, price};
+    $("name").textContent = name; $("desc").textContent = desc; $("price").textContent = "₹" + price;
+    $("qty").value = 1; check($("qty"), ""); $("done").textContent = "";
+    show("detail");
+  };
+  $("menu").appendChild(c);
+});
+$("back").onclick = () => show("home");
+$("order").onclick = () => {
+  const q = Number($("qty").value);
+  $("done").textContent = "";
+  if (check($("qty"), Number.isInteger(q) && q >= 1 && q <= 5 ? "" : "Enter a number from 1 to 5"))
+    $("done").textContent = `Order placed: ${q} x ${current.name} = ₹${q*current.price}`;
+};
+</script></body></html>
